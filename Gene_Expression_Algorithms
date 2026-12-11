@@ -1,0 +1,72 @@
+
+import random
+
+# 1. Define Fitness Function
+def fitness(x):
+    return x * x
+
+# 2. User Input
+population_size = int(input("Enter population size: "))
+num_genes = int(input("Enter number of genes: "))
+mutation_rate = float(input("Enter mutation rate (0 to 1): "))
+crossover_rate = float(input("Enter crossover rate (0 to 1): "))
+generations = int(input("Enter number of generations: "))
+
+# 3. Gene Expression
+def gene_expression(chromosome):
+    binary = ''.join(map(str, chromosome))
+    value = int(binary, 2)
+
+    # Convert binary value to range -10 to 10
+    x = -10 + (value / (2**num_genes - 1)) * 20
+
+    return x
+
+# 4. Initialize Population
+population = [
+    [random.randint(0, 1) for _ in range(num_genes)]
+    for _ in range(population_size)
+]
+
+# 5. Genetic Algorithm
+for generation in range(generations):
+
+    # Evaluate Fitness
+    population.sort(
+        key=lambda c: fitness(gene_expression(c))
+    )
+
+    # Selection
+    new_population = [population[0][:]]
+
+    while len(new_population) < population_size:
+
+        parent1 = random.choice(population[:max(1, population_size // 2)])
+        parent2 = random.choice(population[:max(1, population_size // 2)])
+
+        child = parent1[:]
+
+        # Crossover
+        if random.random() < crossover_rate:
+            point = random.randint(1, num_genes - 1) if num_genes > 1 else 0
+            child = parent1[:point] + parent2[point:]
+
+        # Mutation
+        for i in range(num_genes):
+            if random.random() < mutation_rate:
+                child[i] = 1 - child[i]
+
+        new_population.append(child)
+
+    population = new_population
+
+# 6. Find Best Solution
+best = min(population, key=lambda c: fitness(gene_expression(c)))
+
+best_x = gene_expression(best)
+
+# 7. Output
+print("\nBest Genetic Sequence:", best)
+print("Best Solution:", round(best_x, 4))
+print("Minimum Fitness Value:", round(fitness(best_x), 4))
+print("Total Generations:", generations)
