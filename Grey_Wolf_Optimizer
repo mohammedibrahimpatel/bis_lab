@@ -1,0 +1,69 @@
+
+import random
+
+# 1. Define Fitness Function
+def fitness(x):
+    return x * x
+
+# 2. User Input
+n = int(input("Enter number of wolves: "))
+iterations = int(input("Enter number of iterations: "))
+
+# Search range
+lower = -10
+upper = 10
+
+# 3. Initialize Population
+wolves = [random.uniform(lower, upper) for _ in range(n)]
+
+# 4. Grey Wolf Optimization
+for t in range(iterations):
+
+    # Sort wolves according to fitness
+    wolves.sort(key=fitness)
+
+    # Select Alpha, Beta and Delta
+    alpha = wolves[0]
+    beta = wolves[1]
+    delta = wolves[2]
+
+    # Calculate control parameter
+    a = 2 - (2 * t / iterations)
+
+    new_wolves = []
+
+    # 5. Update Positions
+    for wolf in wolves:
+
+        positions = []
+
+        for leader in [alpha, beta, delta]:
+
+            r1 = random.random()
+            r2 = random.random()
+
+            A = 2 * a * r1 - a
+            C = 2 * r2
+
+            D = abs(C * leader - wolf)
+
+            X = leader - A * D
+
+            positions.append(X)
+
+        new_position = sum(positions) / 3
+
+        # Keep within search range
+        new_position = max(lower, min(upper, new_position))
+
+        new_wolves.append(new_position)
+
+    wolves = new_wolves
+
+# 6. Find Best Solution
+best = min(wolves, key=fitness)
+
+# 7. Display Result
+print("\nBest Solution:", round(best, 4))
+print("Minimum Fitness Value:", round(fitness(best), 4))
+print("Total Iterations:", iterations)
