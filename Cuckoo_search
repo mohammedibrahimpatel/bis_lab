@@ -1,0 +1,59 @@
+
+import random
+import math
+
+# 1. Define Fitness Function
+def fitness(x):
+    return x * x
+
+# 2. User Input
+n = int(input("Enter number of nests: "))
+pa = float(input("Enter discovery probability (0 to 1): "))
+iterations = int(input("Enter number of iterations: "))
+
+# Search range
+lower = -10
+upper = 10
+
+# 3. Initialize Population
+nests = [random.uniform(lower, upper) for _ in range(n)]
+
+# 4. Evaluate Fitness
+best = min(nests, key=fitness)
+
+# 5. Cuckoo Search
+for i in range(iterations):
+
+    for j in range(n):
+
+        # Generate new solution using Levy flight
+        step = random.gauss(0, 1)
+        new_solution = nests[j] + step
+
+        # Keep solution within range
+        new_solution = max(lower, min(upper, new_solution))
+
+        # Select random nest
+        k = random.randint(0, n - 1)
+
+        # Replace nest if new solution is better
+        if fitness(new_solution) < fitness(nests[k]):
+            nests[k] = new_solution
+
+    # Abandon worst nests
+    for j in range(n):
+        if random.random() < pa:
+            nests[j] = random.uniform(lower, upper)
+
+    # Update best solution
+    current_best = min(nests, key=fitness)
+
+    if fitness(current_best) < fitness(best):
+        best = current_best
+
+# 6. Display Result
+print("\nBest Solution:", round(best, 4))
+print("Minimum Fitness Value:", round(fitness(best), 4))
+print("Total Iterations:", iterations)
+
+     
