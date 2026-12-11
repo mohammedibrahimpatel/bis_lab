@@ -1,0 +1,63 @@
+import random
+from concurrent.futures import ThreadPoolExecutor
+
+# 1. Define Fitness Function
+def fitness(x):
+    return x * x
+
+# 2. User Input
+n = int(input("Enter number of cells: "))
+iterations = int(input("Enter number of iterations: "))
+
+# Initialize parameters
+lower = -10
+upper = 10
+
+# 3. Initialize Population
+cells = [random.uniform(lower, upper) for _ in range(n)]
+
+# Update function for each cell
+def update_cell(i, old_cells, step):
+
+    # Find left and right neighbors
+    left = old_cells[(i - 1) % n]
+    right = old_cells[(i + 1) % n]
+
+    # Select best neighbor
+    best = min([old_cells[i], left, right], key=fitness)
+
+    # Generate new solution
+    new_value = best + random.uniform(-step, step)
+
+    # Keep within range
+    new_value = max(lower, min(upper, new_value))
+
+    # Select better solution
+    if fitness(new_value) < fitness(best):
+        return new_value
+    else:
+        return best
+
+# 4. Parallel Cellular Algorithm
+with ThreadPoolExecutor() as executor:
+
+    for t in range(iterations):
+
+        # Decrease search step
+        step = 2 * (1 - t / iterations) + 0.01
+
+        # Update all cells in parallel
+        old_cells = cells.copy()
+
+        cells = list(executor.map(
+            lambda i: update_cell(i, old_cells, step),
+            range(n)
+        ))
+
+# 5. Find Best Solution
+best = min(cells, key=fitness)
+
+# 6. Display Result
+print("\nBest Solution:", round(best, 4))
+print("Minimum Fitness Value:", round(fitness(best), 4))
+print("Total Iterations:", iterations)
