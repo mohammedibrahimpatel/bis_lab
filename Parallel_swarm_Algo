@@ -1,0 +1,59 @@
+import random
+
+# 1. User Input
+low = float(input("Enter minimum range: "))
+high = float(input("Enter maximum range: "))
+
+# 2. Initialize Parameters
+NUM_PARTICLES = 10
+ITERATIONS = 50
+W = 0.5
+C1 = 1.5
+C2 = 1.5
+
+# 3. Objective Function
+def fitness(x):
+    return x * x
+
+# 4. Initialize Particles
+particles = [
+    random.uniform(low, high)
+    for _ in range(NUM_PARTICLES)
+]
+
+velocities = [0.0] * NUM_PARTICLES
+
+pbest = particles.copy()
+gbest = min(pbest, key=fitness)
+
+# 5. PSO Algorithm
+for i in range(ITERATIONS):
+
+    for j in range(NUM_PARTICLES):
+
+        # Evaluate Fitness
+        if fitness(particles[j]) < fitness(pbest[j]):
+            pbest[j] = particles[j]
+
+        if fitness(pbest[j]) < fitness(gbest):
+            gbest = pbest[j]
+
+        # Update Velocity
+        r1 = random.random()
+        r2 = random.random()
+
+        velocities[j] = (
+            W * velocities[j]
+            + C1 * r1 * (pbest[j] - particles[j])
+            + C2 * r2 * (gbest - particles[j])
+        )
+
+        # Update Position
+        particles[j] += velocities[j]
+
+        # Apply Boundary
+        particles[j] = max(low, min(high, particles[j]))
+
+# 6. Output Best Solution
+print("\nBest Solution:", gbest)
+print("Minimum Fitness:", fitness(gbest))
